@@ -877,11 +877,6 @@
    FLOATING NAVBAR BUTTON
 ========================================== */
 
-nav {
-  top: 20px;
-  right: 20px;
-}
-
 #menu-btn {
   width: 52px;
   height: 52px;
@@ -1013,33 +1008,8 @@ body.invitation-opened > #music-control {
   overflow-y: auto;
 }
 
-/* Ukuran tombol khusus HP */
-@media (max-width: 767px) {
-  body > nav {
-    top: max(12px, env(safe-area-inset-top));
-    right: 12px;
-  }
-
-  #music-control {
-    bottom: max(12px, env(safe-area-inset-bottom));
-    right: 12px;
-  }
-
-  #menu-btn,
-  #music-btn {
-    width: 44px;
-    height: 44px;
-  }
-
-  #menu-btn svg,
-  .music-icon {
-    width: 20px;
-    height: 20px;
-  }
-}
-
 /* ==========================================
-   RESPONSIVE TABLET
+   RESPONSIVE: TABLET DAN MOBILE (<= 1199px)
 ========================================== */
 
 @media (max-width: 1199px) {
@@ -1074,12 +1044,24 @@ body.invitation-opened > #music-control {
     height: 85%;
   }
 
-  /* Ornamen emas */
+  /* Ornamen emas: aksen di tepi layar */
   #greeting > img[src*="gold-"],
   #location > img[src*="gold-"] {
+    --gold-width: clamp(135px, 20vw, 210px);
+    width: var(--gold-width);
     height: auto;
-    width: 23%;
     max-width: 220px;
+    opacity: 0.8;
+  }
+
+  #greeting > img[src*="gold-kiri"],
+  #location > img[src*="gold-kiri"] {
+    left: calc(var(--gold-width) * -0.5);
+  }
+
+  #greeting > img[src*="gold-kanan"],
+  #location > img[src*="gold-kanan"] {
+    right: calc(var(--gold-width) * -0.5);
   }
 
   /* Konten Greeting berada di atas ornamen */
@@ -1142,7 +1124,6 @@ body.invitation-opened > #music-control {
     top: 50%;
     transform: translateY(-50%);
     z-index: 0;
-    opacity: 0.7;
   }
 
   /* Tinggi grid mengikuti konten */
@@ -1153,6 +1134,30 @@ body.invitation-opened > #music-control {
   /* Card Akad & Resepsi */
   #location .grid > div.relative {
     min-height: 320px;
+  }
+
+  /* Dekorasi memenuhi lengkungan card acara. */
+  #location img[src*="location-atas"] {
+    width: 100%;
+    height: auto;
+    max-height: none;
+
+    object-fit: initial;
+
+    top: 0;
+    left: 0;
+  }
+
+  /* Bunga bawah memenuhi lebar card */
+  #location img[src*="location-bunga"] {
+    width: 100%;
+    height: auto;
+    max-height: none;
+
+    object-fit: initial;
+
+    bottom: 0;
+    left: 0;
   }
 
   /* RSVP */
@@ -1177,6 +1182,29 @@ body.invitation-opened > #music-control {
 ========================================== */
 
 @media (max-width: 767px) {
+  /* Floating controls */
+  body > nav {
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+  }
+
+  #music-control {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: 12px;
+  }
+
+  #menu-btn,
+  #music-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  #menu-btn svg,
+  .music-icon {
+    width: 20px;
+    height: 20px;
+  }
+
   /* --------------------------------------
        1. GLOBAL
     -------------------------------------- */
@@ -1214,7 +1242,7 @@ body.invitation-opened > #music-control {
   #cover {
     height: 100svh;
     min-height: 0;
-    padding: 70px 16px 32px;
+    padding: 50px 16px 40px;
     overflow-x: hidden;
     overflow-y: auto;
     justify-content: safe center;
@@ -1233,6 +1261,34 @@ body.invitation-opened > #music-control {
     flex-shrink: 0;
 
     border-radius: 180px;
+  }
+
+  /* Bunga khusus halaman Cover */
+  #cover > img[src*="halaman1-"] {
+    width: 48%;
+    height: auto;
+
+    max-width: none;
+    max-height: none;
+
+    object-fit: initial;
+    object-position: bottom;
+
+    bottom: -3px;
+    top: auto;
+
+    opacity: 1;
+    z-index: 10;
+  }
+
+  /* Bunga kiri */
+  #cover > img[src*="halaman1-kiri"] {
+    left: -5px;
+  }
+
+  /* Bunga kanan */
+  #cover > img[src*="halaman1-kanan"] {
+    right: -5px;
   }
 
   /* Tulisan pembuka */
@@ -1314,21 +1370,22 @@ body.invitation-opened > #music-control {
     color: #5e6259;
   }
 
-  /* Ornamen emas tidak menutupi teks */
+  /* Ornamen emas Greeting: hanya sedikit terlihat di tepi. */
   #greeting > img[src*="gold-"] {
-    width: 19%;
+    --gold-width: clamp(110px, 29vw, 145px);
+    width: var(--gold-width);
     height: auto;
-    bottom: 8%;
-    opacity: 0.8;
+    bottom: 5%;
+    opacity: 0.7;
     translate: none;
   }
 
   #greeting > img[src*="gold-kiri"] {
-    left: -4%;
+    left: calc(var(--gold-width) * -0.65);
   }
 
   #greeting > img[src*="gold-kanan"] {
-    right: -4%;
+    right: calc(var(--gold-width) * -0.65);
   }
 
   /* --------------------------------------
@@ -1502,11 +1559,9 @@ body.invitation-opened > #music-control {
     border-radius: 24px;
   }
 
-  /* Perkecil ornamen emas samping */
+  /* Ornamen emas Location hanya disembunyikan di HP. */
   #location > img[src*="gold-"] {
-    width: 22%;
-    height: auto;
-    opacity: 0.45;
+    display: none !important;
   }
 
   /* Ornamen di dalam frame utama */
@@ -1527,33 +1582,27 @@ body.invitation-opened > #music-control {
     gap: 18px;
   }
 
-  /* Card Akad & Resepsi */
+  /* Bentuk card Akad dan Resepsi */
   #location .grid > div.relative {
     width: 100%;
     max-width: 300px;
-    min-height: 300px;
+    min-height: 340px;
     height: auto;
-    margin: 0 auto;
 
-    padding: 95px 18px 55px;
-    border-radius: 150px 150px 18px 18px;
+    border-radius: 50% 50% 18px 18px / 145px 145px 18px 18px;
+
+    padding: 125px 18px 65px;
+
+    overflow: hidden;
   }
 
   #location .grid > div.relative > div.relative {
     padding-top: 8px;
   }
 
-  /* Dekorasi dalam card */
-  #location img[src*="location-atas"] {
-    max-height: 100px;
-    object-fit: contain;
-    object-position: top;
-  }
-
-  #location img[src*="location-bunga"] {
-    max-height: 65px;
-    object-fit: contain;
-    object-position: bottom;
+  /* Samakan lengkungan bayangan dengan card */
+  #location .grid > div.relative > div.absolute.inset-0 {
+    border-radius: inherit;
   }
 
   /* Dress code dan hotel */
@@ -1688,5 +1737,106 @@ body.invitation-opened > #music-control {
 
   #rsvp .bg-sage {
     padding: 40px 16px;
+  }
+}
+/* Tablet: ornamen emas section Location dibuat lebih subtle */
+@media (min-width: 768px) and (max-width: 1199px) {
+  #location > img[src*="gold-"] {
+    height: 42% !important;
+    width: auto !important;
+    opacity: 0.7;
+  }
+
+  #location > img[src*="gold-kiri"] {
+    left: -14% !important;
+  }
+
+  #location > img[src*="gold-kanan"] {
+    right: -14% !important;
+  }
+}
+
+/* ==========================================
+   GREETING CONTENT ALIGNMENT
+========================================== */
+
+/* Tablet */
+@media (min-width: 768px) and (max-width: 1199px) {
+  /* Lebar konten mengikuti pilar */
+  #greeting > div.relative {
+    width: min(100%, calc(65vw - 48px));
+    max-width: 520px;
+    margin-inline: auto;
+  }
+
+  /* Garis di bawah Wedding Day */
+  #greeting p.uppercase {
+    width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Paragraf undangan */
+  #greeting p.max-w-md {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 10px;
+    line-height: 1.7;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  /* Konten tidak keluar dari pilar */
+  #greeting > div.relative {
+    width: min(100%, calc(84vw - 40px));
+    max-width: 360px;
+    margin-inline: auto;
+  }
+
+  /* Garis di bawah Wedding Day */
+  #greeting p.uppercase {
+    width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Paragraf undangan */
+  #greeting p.max-w-md {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 8px;
+
+    font-size: 16px;
+    line-height: 1.7;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+
+  /* Nama pengantin tetap proporsional */
+  #greeting h3.font-script {
+    font-size: clamp(30px, 10vw, 44px);
+  }
+}
+
+/* Mobile dengan layar pendek */
+@media (max-width: 767px) and (max-height: 740px) {
+  #greeting h2 {
+    margin-bottom: 6px;
+    font-size: 24px;
+  }
+
+  #greeting h3.font-script {
+    margin-bottom: 12px;
+  }
+
+  #greeting p.uppercase {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+  }
+
+  #greeting p.max-w-md {
+    font-size: 15px;
+    line-height: 1.6;
   }
 }

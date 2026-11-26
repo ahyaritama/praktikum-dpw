@@ -46,25 +46,42 @@ if (!isPreview && openBtn) {
     const greeting = document.getElementById("greeting");
 
     const unlock = () => {
-      // Sembunyikan cover secara keseluruhan
+      // Sembunyikan cover
       if (greeting) {
         document
           .getElementById("cover")
           ?.style.setProperty("display", "none", "important");
 
-        // Hapus menu Home dari navbar
         topNav?.querySelector('a[href="#cover"]')?.remove();
       }
 
-      // Aktifkan kembali scroll halaman
+      // Buka akses scroll
       document.documentElement.classList.remove("overflow-hidden");
+
       document.body.classList.remove("overflow-hidden", "h-screen");
 
       // Tampilkan navbar
-      if (topNav) topNav.classList.remove("hidden");
+      if (topNav) {
+        topNav.classList.remove("hidden");
+        topNav.hidden = false;
+      }
 
-      // Langsung jalankan shimmer pada Greeting
+      // Pastikan tombol musik muncul
+      const musicControl = document.getElementById("music-control");
+
+      if (musicControl) {
+        musicControl.hidden = false;
+      }
+
+      // Aktifkan efek Greeting
       document.body.classList.add("invitation-opened");
+
+      // Reset posisi scroll horizontal dan vertikal
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "instant",
+      });
     };
 
     const focusGreeting = () => {
@@ -107,6 +124,7 @@ if (!isPreview && openBtn) {
       greeting.scrollIntoView({
         behavior: "instant",
         block: "start",
+        inline: "nearest",
       });
 
       focusGreeting();
@@ -785,20 +803,6 @@ function initMusic() {
   music.addEventListener("error", updateMusicState);
 
   updateMusicState();
-}
-
-// Inisialisasi musik
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initMusic);
-} else {
-  initMusic();
-}
-
-// Inisialisasi musik
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initMusic);
-} else {
-  initMusic();
 }
 
 // inisialisasi
