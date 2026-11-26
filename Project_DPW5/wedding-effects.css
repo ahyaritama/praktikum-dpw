@@ -7,19 +7,23 @@
 }
 
 /* 1. Cover: teks dan tombol masuk berurutan */
-.wedding-motion #cover > div > * {
+.wedding-motion #cover > div:not(.cover-leaf-layer) > * {
   animation: wedding-cover-in 1.15s var(--wedding-ease) both;
 }
-.wedding-motion #cover > div > :nth-child(1) {
+
+.wedding-motion #cover > div:not(.cover-leaf-layer) > :nth-child(1) {
   animation-delay: 0.12s;
 }
-.wedding-motion #cover > div > :nth-child(2) {
+
+.wedding-motion #cover > div:not(.cover-leaf-layer) > :nth-child(2) {
   animation-delay: 0.32s;
 }
-.wedding-motion #cover > div > :nth-child(3) {
+
+.wedding-motion #cover > div:not(.cover-leaf-layer) > :nth-child(3) {
   animation-delay: 0.52s;
 }
-.wedding-motion #cover > div > :nth-child(4) {
+
+.wedding-motion #cover > div:not(.cover-leaf-layer) > :nth-child(4) {
   animation-delay: 0.72s;
 }
 @keyframes wedding-cover-in {
@@ -111,25 +115,82 @@
 }
 
 /* 4. Ornamen bergerak pelan. Animasi dijalankan saat terlihat. */
+
+/* ==========================================
+   SOFT BOTANICAL SWAY
+========================================== */
+
 .wedding-motion .wedding-flower {
-  animation: wedding-flower-sway 7s ease-in-out infinite;
+  --flower-sway: 1.5deg;
+
+  transform-origin: bottom center;
+
+  animation: wedding-flower-sway 8.5s ease-in-out infinite;
+
   animation-play-state: paused;
+
+  will-change: rotate;
 }
+
+/* Animasi berjalan ketika bunga terlihat */
 .wedding-motion .wedding-flower.is-in-view {
   animation-play-state: running;
 }
-.wedding-motion .wedding-flower:nth-of-type(even) {
-  animation-delay: -3.5s;
+
+/* Bunga bagian kiri */
+.wedding-flower[class~="left-0"] {
+  transform-origin: bottom left;
+  --flower-sway: 1.5deg;
 }
+
+/* Bunga bagian kanan */
+.wedding-flower[class~="right-0"] {
+  transform-origin: bottom right;
+  --flower-sway: -1.5deg;
+}
+
+/* Bunga yang berada di bagian atas */
+.wedding-flower[class~="top-0"][class~="left-0"] {
+  transform-origin: top left;
+}
+
+.wedding-flower[class~="top-0"][class~="right-0"] {
+  transform-origin: top right;
+}
+
+/* Gerakan tidak serempak */
+.wedding-motion .wedding-flower:nth-of-type(even) {
+  animation-delay: -5s;
+  animation-duration: 11s;
+}
+
+/* Gerakan seperti tertiup angin */
 @keyframes wedding-flower-sway {
   0%,
   100% {
-    translate: 0 0;
+    rotate: 0deg;
   }
+
+  25% {
+    rotate: var(--flower-sway);
+  }
+
   50% {
-    translate: 0 -5px;
+    rotate: 0deg;
+  }
+
+  75% {
+    rotate: calc(var(--flower-sway) * -1);
   }
 }
+
+/* Aksesibilitas */
+@media (prefers-reduced-motion: reduce) {
+  .wedding-motion .wedding-flower {
+    animation: none;
+  }
+}
+
 .wedding-motion .wedding-butterfly {
   animation: wedding-butterfly-float 4.6s ease-in-out infinite;
   animation-play-state: paused;
@@ -284,5 +345,1348 @@
   #wishes button:hover,
   #location a:hover {
     transform: none;
+  }
+}
+/* ==========================================
+   MUSIC BUTTON
+========================================== */
+
+#music-control[hidden] {
+  display: none;
+}
+
+.music-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  border: 1px solid rgba(124, 103, 87, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(10px);
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.25s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+
+  /* default = music off */
+  background: rgba(255, 255, 255, 0.92);
+  color: #302d29;
+}
+
+.music-btn:hover {
+  transform: scale(1.06);
+}
+
+.music-btn:active {
+  transform: scale(0.95);
+}
+
+.music-btn:focus-visible {
+  outline: 2px solid #7c6757;
+  outline-offset: 3px;
+}
+
+.music-icon {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.music-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* MUSIC ON */
+.music-btn.is-playing {
+  background: #7c6757;
+  color: #ffffff;
+  border-color: #7c6757;
+}
+
+/* MUSIC OFF */
+.music-btn:not(.is-playing) {
+  background: rgba(255, 255, 255, 0.92);
+  color: #302d29;
+  border-color: rgba(124, 103, 87, 0.18);
+}
+
+/* animasi muter saat musik on */
+.music-btn.is-playing .music-icon {
+  animation: putarLambat 8s linear infinite;
+}
+
+@keyframes putarLambat {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-btn.is-playing .music-icon {
+    animation: none;
+  }
+}
+
+/* ==========================================
+   GOLDEN SPARKLES EFFECT
+========================================== */
+
+/* Container untuk setiap section */
+.firefly-host {
+  position: relative;
+}
+
+.firefly-container {
+  position: absolute;
+  display: block;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* Partikel khusus main content */
+.firefly-container.main-sparkles {
+  opacity: 0.8;
+  z-index: 35;
+}
+
+.firefly {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+
+  background: radial-gradient(circle, #fff7d6 10%, #d4a340 65%, #bd862a 100%);
+
+  box-shadow:
+    0 0 5px 1px rgba(190, 137, 43, 0.65),
+    0 0 12px 3px rgba(218, 173, 75, 0.35);
+
+  opacity: 0;
+
+  animation: fireflyFloat var(--duration) ease-in-out infinite;
+
+  animation-delay: var(--delay);
+}
+
+/* Partikel berbentuk bintang */
+.firefly:nth-child(5n) {
+  background: none;
+  box-shadow: none;
+}
+
+.firefly:nth-child(5n)::before {
+  content: "✦";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  font-size: calc(var(--size) + 7px);
+  color: #bd913e;
+
+  text-shadow:
+    0 0 5px #e2bc68,
+    0 0 12px rgba(212, 163, 64, 0.6);
+}
+
+/* Gerakan partikel */
+@keyframes fireflyFloat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 40px) scale(0.6);
+  }
+
+  25% {
+    opacity: 0.9;
+  }
+
+  50% {
+    opacity: 0.5;
+    transform: translate(15px, -30px) scale(1);
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -130px) scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firefly-container {
+    display: none;
+  }
+}
+
+/* ==========================================
+   FALLING LEAVES - COVER ONLY
+========================================== */
+
+.cover-leaf-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 14;
+}
+
+.cover-leaf {
+  position: absolute;
+  display: block;
+  top: -60px;
+
+  width: var(--leaf-size, 22px);
+  height: calc(var(--leaf-size, 22px) * 1.6);
+
+  border-radius: 90% 0 90% 0;
+
+  background: linear-gradient(135deg, #c4d5ad, #a4b98c, #7e9468);
+
+  box-shadow:
+    inset 0 0 3px rgba(255, 255, 255, 0.4),
+    0 3px 6px rgba(90, 110, 70, 0.15);
+
+  transform-origin: center;
+
+  /* Pengaturan animasi */
+  animation-name: weddingLeafFall;
+  animation-duration: var(--leaf-duration, 12s);
+  animation-delay: var(--leaf-delay, 0s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-play-state: running;
+
+  will-change: transform, opacity;
+}
+
+/* Tulang daun */
+.cover-leaf::before {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: 48%;
+  width: 1px;
+  height: 80%;
+  background: rgba(255, 255, 255, 0.5);
+  transform: rotate(18deg);
+}
+
+/* Gerakan daun jatuh dan tertiup angin */
+@keyframes weddingLeafFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  10% {
+    opacity: 0.9;
+  }
+
+  25% {
+    transform: translate3d(45px, 30vh, 0) rotate(70deg);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: translate3d(-30px, 60vh, 0) rotate(150deg);
+  }
+
+  75% {
+    transform: translate3d(40px, 90vh, 0) rotate(240deg);
+  }
+
+  90% {
+    opacity: 0.8;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--leaf-drift, 20px), 125vh, 0) rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-leaf-layer {
+    display: none;
+  }
+}
+
+/* ==========================================
+   SOFT SPARKLES - MAIN CONTENT
+========================================== */
+
+.main-sparkles .firefly {
+  animation-name: mainSparkleFloat;
+}
+
+@keyframes mainSparkleFloat {
+  0%,
+  100% {
+    opacity: 0.45;
+
+    transform: translate(0, 12px) scale(0.8);
+  }
+
+  50% {
+    opacity: 1;
+
+    transform: translate(var(--drift), -25px) scale(1);
+  }
+}
+
+/* ==========================================
+   GLOBAL BACKGROUND MOTIF
+========================================== */
+
+:root {
+  --wedding-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M0 0h80v80H0zm40 40c11.046 0 20-8.954 20-20S51.046 0 40 0 20 8.954 20 20s8.954 20 20 20zm0 10c16.568 0 30-13.432 30-30S56.568 0 40 0 10 13.432 10 30s13.432 30 30 30zm0 10c22.091 0 40-17.909 40-40S62.091 0 40 0 0 17.909 0 40s17.909 40 40 40z' fill='%23d1d9ca' fill-opacity='.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+/* Terapkan motif ke semua section utama */
+#cover,
+#greeting,
+#mempelai > div,
+#countdown,
+#story,
+#gallery,
+#location,
+#rsvp,
+#wishes {
+  background-image: var(--wedding-motif);
+  background-repeat: repeat;
+  background-size: 80px 80px;
+}
+
+/* Motif khusus Countdown */
+#countdown {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M0 0h80v80H0zm40 40c11.046 0 20-8.954 20-20S51.046 0 40 0 20 8.954 20 20s8.954 20 20 20zm0 10c16.568 0 30-13.432 30-30S56.568 0 40 0 10 13.432 10 30s13.432 30 30 30zm0 10c22.091 0 40-17.909 40-40S62.091 0 40 0 0 17.909 0 40s17.909 40 40 40z' fill='%23d1d9ca' fill-opacity='.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+
+  background-repeat: repeat;
+  background-size: 80px 80px;
+}
+
+/* ==========================================
+   GOLDEN TEXT SHIMMER
+========================================== */
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  #cover h1,
+  #greeting h3.font-script {
+    background-image: linear-gradient(
+      110deg,
+      #7c6757 35%,
+      #b68c49 45%,
+      #f3dfa9 50%,
+      #b68c49 55%,
+      #7c6757 65%
+    );
+
+    background-size: 250% 100%;
+    background-position: 100% center;
+
+    -webkit-background-clip: text;
+    background-clip: text;
+
+    color: transparent;
+  }
+  /* Mencegah font Great Vibes terpotong */
+
+  #cover h1,
+  #greeting h3.font-script {
+    line-height: 1.25;
+    padding-left: 0.15em;
+    padding-right: 0.15em;
+    padding-bottom: 0.2em;
+    overflow: visible;
+  }
+
+  #greeting h3.font-script {
+    padding-top: 0.2em;
+  }
+
+  /* Cover: pertahankan animasi pembuka sebelumnya */
+  .wedding-motion #cover > div:not(.cover-leaf-layer) > h1:nth-child(2) {
+    animation:
+      wedding-cover-in 1.15s var(--wedding-ease) both,
+      goldenTextShimmer 10s linear infinite;
+
+    animation-delay: 0.32s, 2s;
+  }
+
+  /* Greeting */
+  #greeting h3.font-script {
+    animation: none;
+  }
+
+  body.invitation-opened #greeting h3.font-script {
+    animation: greetingShimmer 10s linear infinite;
+    animation-delay: 0s;
+  }
+  @keyframes greetingShimmer {
+    0% {
+      background-position: 100% center;
+    }
+
+    30% {
+      background-position: 0% center;
+    }
+
+    100% {
+      background-position: 0% center;
+    }
+  }
+}
+
+@keyframes goldenTextShimmer {
+  0%,
+  20% {
+    background-position: 100% center;
+  }
+
+  60%,
+  100% {
+    background-position: 0% center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cover h1,
+  #greeting h3.font-script {
+    animation: none !important;
+    background-image: none;
+    color: #7c6757;
+  }
+}
+
+/* ==========================================
+   KEN BURNS - COUNTDOWN PHOTO
+========================================== */
+
+#countdown .max-w-4xl > div:first-child > div:first-child > img {
+  animation: weddingKenBurns 18s ease-in-out infinite;
+
+  transform-origin: center center;
+
+  will-change: transform;
+}
+
+@keyframes weddingKenBurns {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #countdown .max-w-4xl > div:first-child > div:first-child > img {
+    animation: none;
+  }
+}
+
+/* ==========================================
+   BUTTON LIGHT SWEEP
+========================================== */
+
+#cover a[href="#greeting"] {
+  position: relative;
+  overflow: hidden;
+}
+
+#cover a[href="#greeting"]::after {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: -70%;
+
+  width: 45%;
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+
+  transform: skewX(-25deg);
+
+  animation: weddingButtonShine 5s ease-in-out infinite;
+
+  pointer-events: none;
+}
+
+@keyframes weddingButtonShine {
+  0%,
+  45% {
+    left: -70%;
+  }
+
+  75%,
+  100% {
+    left: 150%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cover a[href="#greeting"]::after {
+    display: none;
+  }
+}
+
+/* ==========================================
+   GREETING PARALLAX
+========================================== */
+
+#greeting > img[src*="gold-"] {
+  translate: 0 var(--wedding-parallax-y, 0px);
+
+  will-change: translate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #greeting > img[src*="gold-"] {
+    translate: none;
+  }
+}
+
+/* ==========================================
+   FLOATING NAVBAR BUTTON
+========================================== */
+
+nav {
+  top: 20px;
+  right: 20px;
+}
+
+#menu-btn {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background-color: #7c6757;
+  color: #ffffff;
+
+  border: 1px solid #7c6757;
+
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.25s ease;
+}
+
+#menu-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Hover */
+#menu-btn:hover {
+  background-color: #6b584a;
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+/* Saat ditekan */
+#menu-btn:active {
+  transform: scale(0.95);
+}
+
+/* Saat menu terbuka */
+#menu-btn.is-open {
+  background-color: #ffffff;
+  color: #7c6757;
+}
+
+/* Dropdown menu */
+#menu-dropdown {
+  margin-top: 12px;
+  border: 1px solid rgba(124, 103, 87, 0.2);
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+#menu-dropdown:not(.hidden) {
+  animation: weddingMenuOpen 0.3s ease both;
+}
+
+@keyframes weddingMenuOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #menu-dropdown:not(.hidden) {
+    animation: none;
+  }
+}
+
+/* ==========================================
+   FIX FLOATING CONTROLS
+========================================== */
+
+/* Cegah halaman bergeser secara horizontal */
+html:not(.overflow-hidden),
+body:not(.overflow-hidden) {
+  overflow-x: clip;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Navbar */
+body > nav {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+/* Music control */
+#music-control {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+/* Pastikan tombol muncul setelah undangan dibuka */
+body.invitation-opened > nav,
+body.invitation-opened > #music-control {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Ukuran kedua tombol konsisten */
+#menu-btn,
+#music-btn {
+  width: 52px;
+  height: 52px;
+}
+
+/* Dropdown tidak keluar dari layar */
+#menu-dropdown {
+  max-width: calc(100vw - 32px);
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+/* Ukuran tombol khusus HP */
+@media (max-width: 767px) {
+  body > nav {
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+  }
+
+  #music-control {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: 12px;
+  }
+
+  #menu-btn,
+  #music-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  #menu-btn svg,
+  .music-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE TABLET
+========================================== */
+
+@media (max-width: 1199px) {
+  /* COVER & GREETING */
+  #cover,
+  #greeting {
+    min-height: 100svh;
+    overflow: hidden;
+  }
+
+  /* Perkecil ornamen bunga bawah */
+  section > img[src*="halaman1-"],
+  section > img[src*="halaman2-bawah"],
+  #mempelai > div > img[src*="halaman2-bawah"] {
+    height: clamp(120px, 26vw, 280px);
+    width: auto;
+    max-width: 40%;
+    object-fit: contain;
+  }
+
+  /* Perkecil bunga atas */
+  section > img[src*="halaman2-atas"] {
+    height: clamp(80px, 17vw, 180px);
+    width: auto;
+    max-width: 35%;
+    object-fit: contain;
+  }
+
+  /* Pilar tengah Greeting */
+  #greeting > div.absolute {
+    width: 65%;
+    height: 85%;
+  }
+
+  /* Ornamen emas */
+  #greeting > img[src*="gold-"],
+  #location > img[src*="gold-"] {
+    height: auto;
+    width: 23%;
+    max-width: 220px;
+  }
+
+  /* Konten Greeting berada di atas ornamen */
+  #greeting > div.relative {
+    position: relative;
+    z-index: 36;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  /* BRIDE & GROOM */
+  #mempelai .max-w-5xl {
+    position: relative;
+    z-index: 20;
+  }
+
+  #mempelai .max-w-5xl > .flex > div {
+    min-width: 0;
+  }
+
+  /* Frame foto mempelai */
+  #mempelai .text-center > div.relative {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    aspect-ratio: 6 / 7;
+  }
+
+  /* COUNTDOWN */
+  #countdown .grid {
+    gap: 20px;
+  }
+
+  /* LOVE STORY */
+  #story .grid {
+    gap: 18px;
+  }
+
+  #story .grid > div {
+    padding: 24px;
+  }
+
+  #story h2 {
+    position: relative;
+    z-index: 20;
+  }
+
+  /* LOKASI */
+  #location {
+    overflow: hidden;
+  }
+
+  #location > div.relative {
+    position: relative;
+    z-index: 20;
+    padding: 40px 30px;
+  }
+
+  #location > img[src*="gold-"] {
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 0;
+    opacity: 0.7;
+  }
+
+  /* Tinggi grid mengikuti konten */
+  #location .grid {
+    height: auto;
+  }
+
+  /* Card Akad & Resepsi */
+  #location .grid > div.relative {
+    min-height: 320px;
+  }
+
+  /* RSVP */
+  #rsvp > div {
+    position: relative;
+    z-index: 20;
+  }
+
+  /* WEDDING WISHES */
+  #wishes > img {
+    z-index: 10;
+  }
+
+  #wishes-list > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE MOBILE
+========================================== */
+
+@media (max-width: 767px) {
+  /* --------------------------------------
+       1. GLOBAL
+    -------------------------------------- */
+
+  body {
+    font-size: 16px;
+  }
+
+  section {
+    max-width: 100%;
+  }
+
+  section h2.font-script {
+    font-size: clamp(38px, 11vw, 48px);
+    line-height: 1.3;
+  }
+
+  /* Ornamen bunga */
+  section > img[src*="halaman1-"],
+  section > img[src*="halaman2-bawah"],
+  #mempelai > div > img[src*="halaman2-bawah"] {
+    height: 145px;
+    max-width: 38%;
+  }
+
+  section > img[src*="halaman2-atas"] {
+    height: 95px;
+    max-width: 32%;
+  }
+
+  /* --------------------------------------
+       2. COVER / HOME
+    -------------------------------------- */
+
+  #cover {
+    height: 100svh;
+    min-height: 0;
+    padding: 70px 16px 32px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    justify-content: safe center;
+  }
+
+  /* Arch hijau */
+  #cover > div.bg-sage {
+    position: relative;
+    z-index: 20;
+
+    width: 100%;
+    max-width: 340px;
+
+    padding: 38px 20px;
+    margin-top: 0;
+    flex-shrink: 0;
+
+    border-radius: 180px;
+  }
+
+  /* Tulisan pembuka */
+  #cover > div.bg-sage > p {
+    font-size: 23px;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+
+  /* Nama pengantin */
+  #cover h1 {
+    font-size: clamp(34px, 11vw, 48px);
+    line-height: 1.35;
+
+    padding: 0.2em 0.05em;
+    margin: 10px 0 24px;
+
+    white-space: nowrap;
+  }
+
+  /* Kotak nama tamu */
+  #cover > div.bg-sage > div.inline-block {
+    min-width: 0;
+    width: min(100%, 230px);
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+
+  /* Tombol buka undangan */
+  #cover a[href="#greeting"] {
+    padding: 12px 20px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* --------------------------------------
+       3. GREETING
+    -------------------------------------- */
+
+  #greeting {
+    padding: 110px 24px 120px;
+    min-height: 100svh;
+  }
+
+  /* Pilar tengah diperlebar */
+  #greeting > div.absolute {
+    width: 84%;
+    height: 82%;
+    border-radius: 180px 180px 0 0;
+  }
+
+  #greeting > div.relative {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  #greeting h2 {
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+
+  #greeting h3.font-script {
+    font-size: clamp(34px, 11vw, 48px);
+    line-height: 1.35;
+    padding: 0.2em 0.05em;
+    margin-bottom: 16px;
+    white-space: nowrap;
+  }
+
+  #greeting p.uppercase {
+    font-size: 15px;
+    letter-spacing: 4px;
+    margin-bottom: 24px;
+  }
+
+  #greeting p.max-w-md {
+    font-size: 17px;
+    line-height: 1.6;
+    color: #5e6259;
+  }
+
+  /* Ornamen emas tidak menutupi teks */
+  #greeting > img[src*="gold-"] {
+    width: 19%;
+    height: auto;
+    bottom: 8%;
+    opacity: 0.8;
+    translate: none;
+  }
+
+  #greeting > img[src*="gold-kiri"] {
+    left: -4%;
+  }
+
+  #greeting > img[src*="gold-kanan"] {
+    right: -4%;
+  }
+
+  /* --------------------------------------
+       4. BRIDE & GROOM
+    -------------------------------------- */
+
+  #mempelai > div:first-child {
+    padding-top: 90px;
+    padding-bottom: 150px;
+  }
+
+  #mempelai .max-w-5xl {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  #mempelai h2 {
+    margin-top: 0;
+    margin-bottom: 32px;
+  }
+
+  #mempelai .max-w-5xl > .flex {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  #mempelai .text-center > div.relative {
+    width: min(100%, 260px);
+    margin-bottom: 22px;
+  }
+
+  #mempelai h3 {
+    font-size: 29px;
+    line-height: 1.2;
+  }
+
+  #mempelai p.italic {
+    font-size: 18px;
+  }
+
+  #mempelai .max-w-5xl > .flex > .font-script {
+    font-size: 56px;
+  }
+
+  /* --------------------------------------
+       5. COUNTDOWN
+    -------------------------------------- */
+
+  #countdown {
+    padding: 100px 16px;
+    min-height: auto;
+  }
+
+  #countdown .max-w-4xl {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+  }
+
+  /* Frame foto */
+  #countdown .max-w-4xl > div:first-child {
+    width: min(76vw, 290px);
+    height: auto;
+    aspect-ratio: 280 / 360;
+    margin-bottom: 28px;
+  }
+
+  /* Kupu-kupu */
+  #countdown img[src*="kupu-"] {
+    width: 48px;
+  }
+
+  /* Empat kotak countdown */
+  #countdown .grid {
+    width: 100%;
+    max-width: 360px;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 8px;
+  }
+
+  #countdown .grid > div {
+    padding: 12px 4px;
+    border-radius: 12px;
+  }
+
+  #countdown .grid > div > span:first-child {
+    font-size: 28px;
+  }
+
+  #countdown .grid > div > span:last-child {
+    font-size: 10px;
+  }
+
+  /* --------------------------------------
+       6. LOVE STORY
+    -------------------------------------- */
+
+  #story {
+    padding-top: 90px;
+    padding-bottom: 130px;
+    min-height: auto;
+  }
+
+  #story h2 {
+    margin-top: 15px;
+    margin-bottom: 30px;
+  }
+
+  #story .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  #story .grid > div {
+    padding: 24px 20px;
+  }
+
+  #story .grid h3 {
+    font-size: 25px;
+  }
+
+  #story .grid p {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* --------------------------------------
+       7. GALLERY
+    -------------------------------------- */
+
+  #gallery {
+    min-height: auto;
+    padding: 90px 0 110px;
+  }
+
+  #gallery .relative.z-20 > div:first-child {
+    margin-top: 10px;
+  }
+
+  #gallery .gallery-item {
+    width: clamp(150px, 48vw, 190px);
+    height: clamp(220px, 68vw, 270px);
+  }
+
+  #gallery #btn-prev,
+  #gallery #btn-next {
+    width: 36px;
+    height: 36px;
+  }
+
+  #gallery #btn-prev svg,
+  #gallery #btn-next svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* --------------------------------------
+       8. LOKASI DAN JADWAL
+    -------------------------------------- */
+
+  #location {
+    min-height: auto;
+    padding: 70px 14px;
+  }
+
+  #location > div.relative {
+    width: 100%;
+    padding: 36px 18px;
+    border-radius: 24px;
+  }
+
+  /* Perkecil ornamen emas samping */
+  #location > img[src*="gold-"] {
+    width: 22%;
+    height: auto;
+    opacity: 0.45;
+  }
+
+  /* Ornamen di dalam frame utama */
+  #location > div.relative > img {
+    width: 80px;
+    height: auto;
+  }
+
+  #location .relative.z-10 > p {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* Grid mengikuti tinggi konten */
+  #location .grid {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    gap: 18px;
+  }
+
+  /* Card Akad & Resepsi */
+  #location .grid > div.relative {
+    width: 100%;
+    max-width: 300px;
+    min-height: 300px;
+    height: auto;
+    margin: 0 auto;
+
+    padding: 95px 18px 55px;
+    border-radius: 150px 150px 18px 18px;
+  }
+
+  #location .grid > div.relative > div.relative {
+    padding-top: 8px;
+  }
+
+  /* Dekorasi dalam card */
+  #location img[src*="location-atas"] {
+    max-height: 100px;
+    object-fit: contain;
+    object-position: top;
+  }
+
+  #location img[src*="location-bunga"] {
+    max-height: 65px;
+    object-fit: contain;
+    object-position: bottom;
+  }
+
+  /* Dress code dan hotel */
+  #location .grid > div:not(.relative) {
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    padding: 22px 16px;
+  }
+
+  /* --------------------------------------
+       9. RSVP
+    -------------------------------------- */
+
+  #rsvp {
+    min-height: auto;
+    padding: 100px 0 120px;
+  }
+
+  #rsvp > div {
+    width: 100%;
+    padding: 0 20px;
+    margin-top: 0;
+  }
+
+  #rsvp .bg-sage {
+    padding: 45px 24px;
+    border-radius: 100px;
+  }
+
+  #rsvp input,
+  #rsvp select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    font-size: 16px;
+  }
+
+  #rsvp select {
+    padding-right: 36px;
+  }
+
+  /* --------------------------------------
+       10. WEDDING WISHES
+    -------------------------------------- */
+
+  #wishes {
+    min-height: auto;
+    padding: 90px 0 75px;
+  }
+
+  #wishes .max-w-5xl {
+    padding: 0 14px;
+  }
+
+  #wishes .max-w-5xl > div {
+    padding: 22px 14px;
+  }
+
+  #wishes h2 {
+    font-size: 42px;
+  }
+
+  #wishes input,
+  #wishes textarea {
+    width: 100%;
+    min-width: 0;
+    font-size: 16px;
+    padding: 12px;
+  }
+
+  #wishes-list {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 380px;
+    gap: 12px;
+    padding: 2px;
+  }
+
+  #wishes-list > div {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  #wishes-form button {
+    padding: 10px 20px;
+  }
+
+  /* --------------------------------------
+       11. GOLDEN SPARKLES
+    -------------------------------------- */
+
+  .firefly-container.main-sparkles {
+    opacity: 0.65;
+  }
+
+  /* --------------------------------------
+       12. FOOTER
+    -------------------------------------- */
+
+  footer {
+    padding: 24px 60px 24px 20px;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+}
+
+/* ==========================================
+   EXTRA SMALL MOBILE
+========================================== */
+
+@media (max-width: 359px) {
+  #cover h1,
+  #greeting h3.font-script {
+    font-size: 32px;
+  }
+
+  #cover > div.bg-sage {
+    padding: 32px 14px;
+  }
+
+  #cover a[href="#greeting"] {
+    padding: 10px 14px;
+  }
+
+  #greeting p.max-w-md {
+    font-size: 15px;
+  }
+
+  #countdown .grid {
+    gap: 5px;
+  }
+
+  #rsvp .bg-sage {
+    padding: 40px 16px;
   }
 }

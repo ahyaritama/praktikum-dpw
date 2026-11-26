@@ -46,10 +46,25 @@ if (!isPreview && openBtn) {
     const greeting = document.getElementById("greeting");
 
     const unlock = () => {
+      // Sembunyikan cover secara keseluruhan
+      if (greeting) {
+        document
+          .getElementById("cover")
+          ?.style.setProperty("display", "none", "important");
+
+        // Hapus menu Home dari navbar
+        topNav?.querySelector('a[href="#cover"]')?.remove();
+      }
+
+      // Aktifkan kembali scroll halaman
       document.documentElement.classList.remove("overflow-hidden");
       document.body.classList.remove("overflow-hidden", "h-screen");
 
+      // Tampilkan navbar
       if (topNav) topNav.classList.remove("hidden");
+
+      // Langsung jalankan shimmer pada Greeting
+      document.body.classList.add("invitation-opened");
     };
 
     const focusGreeting = () => {
@@ -64,7 +79,8 @@ if (!isPreview && openBtn) {
       unlock();
 
       greeting?.scrollIntoView({
-        behavior: motionPreference.matches ? "instant" : "smooth",
+        behavior: "instant",
+        block: "start",
       });
 
       focusGreeting();
@@ -666,16 +682,12 @@ function initWeddingEffects() {
   reveal("#wishes-list", "fade-up");
 
   // ------------------------------------------
-  // K. ANIMASI FOOTER
-  // ------------------------------------------
-  reveal("footer > p");
-
-  // ------------------------------------------
   // L. ANIMASI ORNAMEN BUNGA & KUPU-KUPU
   // ------------------------------------------
   const ornaments = document.querySelectorAll(
-    '#cover > img[src*="halaman1-"], ' +
-      '#greeting > img[src*="halaman2-atas"], ' +
+    'section > img[src*="halaman1-"], ' +
+      'section > img[src*="halaman2-"], ' +
+      '#mempelai > div > img[src*="halaman2-"], ' +
       '#countdown img[src*="kupu-"]',
   );
 
@@ -695,10 +707,347 @@ function initWeddingEffects() {
 }
 
 // ==========================================
+// 10. BACKGROUND MUSIC
+// ==========================================
+
+function initMusic() {
+  const music = document.getElementById("bg-music");
+  const musicControl = document.getElementById("music-control");
+  const musicBtn = document.getElementById("music-btn");
+
+  if (!music || !musicControl || !musicBtn) return;
+
+  // Mencegah inisialisasi ganda
+  if (musicBtn.dataset.initialized === "true") return;
+
+  musicBtn.dataset.initialized = "true";
+
+  music.volume = 0.5;
+
+  // Mengatur warna dan rotasi ikon musik
+  function updateMusicState() {
+    const isPlaying = !music.paused && !music.ended && !music.error;
+
+    musicBtn.classList.toggle("is-playing", isPlaying);
+
+    musicBtn.setAttribute("aria-pressed", String(isPlaying));
+
+    musicBtn.setAttribute(
+      "aria-label",
+      isPlaying ? "Jeda musik" : "Putar musik",
+    );
+
+    musicBtn.title = isPlaying ? "Jeda musik" : "Putar musik";
+  }
+
+  // Memutar musik
+  function playMusic() {
+    music.volume = 0.5;
+
+    music
+      .play()
+      .then(updateMusicState)
+      .catch((error) => {
+        console.warn("Musik gagal diputar:", error);
+
+        updateMusicState();
+      });
+  }
+
+  // Musik langsung diputar saat buka undangan
+  if (!isPreview && openBtn) {
+    openBtn.addEventListener(
+      "click",
+      () => {
+        musicControl.hidden = false;
+
+        playMusic();
+      },
+      { once: true, capture: true },
+    );
+  } else {
+    musicControl.hidden = false;
+  }
+
+  // Tombol Music ON dan OFF
+  musicBtn.addEventListener("click", () => {
+    if (music.paused) {
+      playMusic();
+    } else {
+      music.pause();
+    }
+  });
+
+  // Sinkronisasi status musik
+  music.addEventListener("play", updateMusicState);
+  music.addEventListener("pause", updateMusicState);
+  music.addEventListener("ended", updateMusicState);
+  music.addEventListener("error", updateMusicState);
+
+  updateMusicState();
+}
+
+// Inisialisasi musik
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initMusic);
+} else {
+  initMusic();
+}
+
+// Inisialisasi musik
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initMusic);
+} else {
+  initMusic();
+}
+
+// inisialisasi
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initMusic);
+} else {
+  initMusic();
+}
+
+// ==========================================
 // 7. INISIALISASI ANIMASI
 // ==========================================
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initWeddingEffects);
 } else {
   initWeddingEffects();
+}
+
+// ==========================================
+// 8. GOLDEN SPARKLES PER SECTION
+// ==========================================
+
+function initFireflies() {
+  const sections = document.querySelectorAll(
+    "#cover, #greeting, #mempelai, #countdown, " +
+      "#story, #gallery, #location, #rsvp, #wishes",
+  );
+
+  const isMobile = window.innerWidth < 768;
+
+  sections.forEach((section) => {
+    // Mencegah pembuatan container ganda
+    if (section.querySelector(".firefly-container")) {
+      return;
+    }
+
+    const isCover = section.id === "cover";
+
+    section.classList.add("firefly-host");
+
+    const container = document.createElement("span");
+
+    container.className = isCover
+      ? "firefly-container"
+      : "firefly-container main-sparkles";
+
+    container.setAttribute("aria-hidden", "true");
+
+    section.appendChild(container);
+
+    // Jumlah partikel
+    const fireflyCount = isCover ? (isMobile ? 25 : 55) : isMobile ? 18 : 40;
+
+    for (let i = 0; i < fireflyCount; i++) {
+      const firefly = document.createElement("span");
+
+      firefly.className = "firefly";
+
+      // Ukuran partikel
+      const size = isCover ? Math.random() * 5 + 3 : Math.random() * 2 + 3;
+
+      // Kecepatan animasi
+      const duration = isCover ? Math.random() * 8 + 6 : Math.random() * 6 + 7;
+
+      const delay = -Math.random() * duration;
+
+      // Jangkauan pergerakan
+      const drift = isCover
+        ? Math.random() * 180 - 90
+        : Math.random() * 40 - 20;
+
+      // Posisi horizontal partikel
+      let left;
+
+      if (isCover) {
+        // Cover: tersebar di seluruh halaman
+        left = Math.random() * 100;
+      } else if (isMobile) {
+        // Main mobile: sisi kiri dan kanan
+        left = i % 2 === 0 ? 7 + Math.random() * 7 : 86 + Math.random() * 7;
+      } else {
+        // Main desktop: sedikit menjauh
+        // dari ornamen bunga di pinggir
+        left = i % 2 === 0 ? 14 + Math.random() * 11 : 75 + Math.random() * 11;
+      }
+
+      // Posisi vertikal
+      const top = isCover ? Math.random() * 100 : 12 + Math.random() * 76;
+
+      firefly.style.left = `${left}%`;
+      firefly.style.top = `${top}%`;
+
+      firefly.style.setProperty("--size", `${size}px`);
+
+      firefly.style.setProperty("--duration", `${duration}s`);
+
+      firefly.style.setProperty("--delay", `${delay}s`);
+
+      firefly.style.setProperty("--drift", `${drift}px`);
+
+      container.appendChild(firefly);
+    }
+  });
+}
+
+// Menjalankan efek kunang-kunang
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    initFireflies();
+    initCoverLeaves();
+  });
+} else {
+  initFireflies();
+  initCoverLeaves();
+}
+
+const fireflyCount = window.innerWidth < 768 ? 18 : 35;
+// Di dalam perulangan:
+const size = Math.random() * 1.5 + 1.5;
+const duration = Math.random() * 6.5 + 9.75;
+
+// ==========================================
+// 9. FALLING LEAVES EFFECT
+// ==========================================
+
+function initCoverLeaves() {
+  const cover = document.getElementById("cover");
+
+  if (!cover) return;
+
+  if (cover.querySelector(".cover-leaf-layer")) {
+    return;
+  }
+
+  const leafLayer = document.createElement("div");
+
+  leafLayer.className = "cover-leaf-layer";
+  leafLayer.setAttribute("aria-hidden", "true");
+
+  cover.appendChild(leafLayer);
+
+  const leafCount = window.innerWidth < 768 ? 4 : 8;
+
+  for (let i = 0; i < leafCount; i++) {
+    const leaf = document.createElement("span");
+
+    leaf.className = "cover-leaf";
+
+    // Ukuran daun: 14 - 30 px
+    const size = Math.random() * 16 + 14;
+
+    // Durasi jatuh: 8 - 15 detik
+    const duration = Math.random() * 10 + 20;
+
+    // Agar daun langsung tersebar
+    const delay = -Math.random() * duration;
+
+    // Arah angin
+    const drift = Math.random() * 140 - 70;
+
+    // Daun hanya berada di sisi kiri dan kanan
+    const left = i % 2 === 0 ? Math.random() * 30 : 70 + Math.random() * 30;
+
+    leaf.style.left = `${left}%`;
+
+    leaf.style.setProperty("--leaf-size", `${size}px`);
+
+    leaf.style.setProperty("--leaf-duration", `${duration}s`);
+
+    leaf.style.setProperty("--leaf-delay", `${delay}s`);
+
+    leaf.style.setProperty("--leaf-drift", `${drift}px`);
+
+    leafLayer.appendChild(leaf);
+  }
+}
+
+// ==========================================
+// 11. GREETING PARALLAX EFFECT
+// ==========================================
+
+function initGreetingParallax() {
+  const greeting = document.getElementById("greeting");
+
+  if (!greeting) return;
+
+  const ornaments = greeting.querySelectorAll(':scope > img[src*="gold-"]');
+
+  if (!ornaments.length) return;
+
+  let ticking = false;
+
+  function updateParallax() {
+    ticking = false;
+
+    if (motionPreference.matches) {
+      ornaments.forEach((ornament) => {
+        ornament.style.setProperty("--wedding-parallax-y", "0px");
+      });
+
+      return;
+    }
+
+    const rect = greeting.getBoundingClientRect();
+
+    // Jalankan hanya saat Greeting terlihat
+    if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
+      return;
+    }
+
+    const center = rect.top + rect.height / 2;
+
+    const distance = window.innerHeight / 2 - center;
+
+    // Batasi gerakan agar tidak berlebihan
+    const offset = Math.max(-18, Math.min(18, distance * 0.08));
+
+    ornaments.forEach((ornament) => {
+      ornament.style.setProperty("--wedding-parallax-y", `${offset}px`);
+    });
+  }
+
+  function requestUpdate() {
+    if (!ticking) {
+      ticking = true;
+
+      requestAnimationFrame(updateParallax);
+    }
+  }
+
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+
+  window.addEventListener("resize", requestUpdate);
+
+  motionPreference.addEventListener("change", requestUpdate);
+
+  requestUpdate();
+}
+
+// ==========================================
+// 13. INISIALISASI EFEK TAMBAHAN
+// ==========================================
+
+function initAdditionalEffects() {
+  initGreetingParallax();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initAdditionalEffects);
+} else {
+  initAdditionalEffects();
 }
