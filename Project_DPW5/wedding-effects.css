@@ -1,0 +1,288 @@
+/* =====================================================
+   WEDDING MOTION — tambahan, tidak mengganti Tailwind
+   ===================================================== */
+:root {
+  --wedding-effects-ready: 1;
+  --wedding-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. Cover: teks dan tombol masuk berurutan */
+.wedding-motion #cover > div > * {
+  animation: wedding-cover-in 1.15s var(--wedding-ease) both;
+}
+.wedding-motion #cover > div > :nth-child(1) {
+  animation-delay: 0.12s;
+}
+.wedding-motion #cover > div > :nth-child(2) {
+  animation-delay: 0.32s;
+}
+.wedding-motion #cover > div > :nth-child(3) {
+  animation-delay: 0.52s;
+}
+.wedding-motion #cover > div > :nth-child(4) {
+  animation-delay: 0.72s;
+}
+@keyframes wedding-cover-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* 2. Tirai pembuka: menutup cover, lalu membuka greeting */
+.wedding-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: auto;
+  overflow: hidden;
+}
+.wedding-curtain::before,
+.wedding-curtain::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  background: linear-gradient(145deg, #f9f8f3, #ccdec1);
+  transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.wedding-curtain::before {
+  left: 0;
+  transform: translateX(-101%);
+  border-right: 1px solid #b7c5a7;
+}
+.wedding-curtain::after {
+  right: 0;
+  transform: translateX(101%);
+  border-left: 1px solid #b7c5a7;
+}
+.wedding-curtain.is-closed::before,
+.wedding-curtain.is-closed::after {
+  transform: translateX(0);
+}
+.wedding-curtain.is-opening {
+  pointer-events: none;
+}
+.wedding-curtain.is-opening::before,
+.wedding-curtain.is-opening::after {
+  transition-duration: 0.85s;
+}
+
+/* 3. Scroll reveal; gunakan translate/scale terpisah agar tidak
+      menimpa transform bawaan Tailwind pada foto atau ornamen. */
+.wedding-motion .wedding-reveal {
+  --enter-x: 0px;
+  --enter-y: 32px;
+  --enter-scale: 1;
+  opacity: 0;
+  translate: var(--enter-x) var(--enter-y);
+  scale: var(--enter-scale);
+  transition:
+    opacity 0.9s var(--wedding-ease),
+    translate 0.95s var(--wedding-ease),
+    scale 0.95s var(--wedding-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.wedding-motion .wedding-reveal.from-left {
+  --enter-x: -38px;
+  --enter-y: 12px;
+}
+.wedding-motion .wedding-reveal.from-right {
+  --enter-x: 38px;
+  --enter-y: 12px;
+}
+.wedding-motion .wedding-reveal.soft-zoom {
+  --enter-y: 12px;
+  --enter-scale: 0.94;
+}
+.wedding-motion .wedding-reveal.is-visible,
+.wedding-motion .wedding-reveal:focus-within {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+.wedding-motion .wedding-reveal:focus-within {
+  transition-delay: 0ms;
+}
+
+/* 4. Ornamen bergerak pelan. Animasi dijalankan saat terlihat. */
+.wedding-motion .wedding-flower {
+  animation: wedding-flower-sway 7s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.wedding-motion .wedding-flower.is-in-view {
+  animation-play-state: running;
+}
+.wedding-motion .wedding-flower:nth-of-type(even) {
+  animation-delay: -3.5s;
+}
+@keyframes wedding-flower-sway {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+.wedding-motion .wedding-butterfly {
+  animation: wedding-butterfly-float 4.6s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.wedding-motion .wedding-butterfly.is-in-view {
+  animation-play-state: running;
+}
+.wedding-motion .wedding-butterfly:nth-of-type(even) {
+  animation-delay: -2.3s;
+}
+@keyframes wedding-butterfly-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 3px -9px;
+  }
+}
+
+/* 5. Micro-interactions: hanya efek ringan pada komponen */
+.wedding-motion .wedding-hover-card {
+  transition-property:
+    opacity, translate, scale, transform, box-shadow, border-color;
+  transition-duration: 0.9s, 0.95s, 0.95s, 0.35s, 0.35s, 0.35s;
+  transition-timing-function: var(--wedding-ease);
+  transition-delay:
+    var(--reveal-delay, 0ms), var(--reveal-delay, 0ms),
+    var(--reveal-delay, 0ms), 0ms, 0ms, 0ms;
+}
+#cover a[href="#greeting"] svg {
+  transition: transform 0.35s var(--wedding-ease);
+}
+#gallery .gallery-item img {
+  transition: transform 0.55s var(--wedding-ease);
+}
+#gallery .gallery-item:active img {
+  transform: scale(1.07);
+}
+#rsvp input,
+#rsvp select,
+#wishes input,
+#wishes textarea {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+#rsvp input:focus,
+#rsvp select:focus,
+#wishes input:focus,
+#wishes textarea:focus {
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(124, 103, 87, 0.16);
+}
+#rsvp button,
+#wishes button,
+#location a,
+#cover a[href="#greeting"] {
+  transition:
+    transform 0.3s var(--wedding-ease),
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+#rsvp button:active,
+#wishes button:active,
+#location a:active,
+#cover a[href="#greeting"]:active {
+  transform: scale(0.97);
+}
+#menu-btn:focus-visible,
+#cover a:focus-visible,
+#location a:focus-visible,
+#gallery button:focus-visible,
+#rsvp button:focus-visible,
+#wishes button:focus-visible {
+  outline: 2px solid #7c6757;
+  outline-offset: 4px;
+}
+#wishes-list > div {
+  transition:
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wedding-motion .wedding-hover-card.is-visible:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(74, 74, 74, 0.12);
+  }
+  #cover a[href="#greeting"]:hover svg {
+    transform: rotate(-9deg) translateY(-2px);
+  }
+  #gallery .gallery-item:hover img {
+    transform: scale(1.07);
+  }
+  #rsvp button:hover,
+  #wishes button:hover,
+  #location a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 16px rgba(124, 103, 87, 0.2);
+  }
+  #wishes-list > div:hover {
+    background-color: #fcfbf7;
+    box-shadow: 0 5px 12px rgba(74, 74, 74, 0.1);
+  }
+}
+
+/* 6. Ponsel dan aksesibilitas */
+@media (max-width: 767px) {
+  .wedding-motion .wedding-reveal.from-left {
+    --enter-x: -16px;
+  }
+  .wedding-motion .wedding-reveal.from-right {
+    --enter-x: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .wedding-motion #cover > div > *,
+  .wedding-flower,
+  .wedding-butterfly {
+    animation: none !important;
+  }
+  .wedding-motion .wedding-reveal {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    transition: none !important;
+  }
+  .wedding-curtain {
+    display: none;
+  }
+  #gallery .gallery-item,
+  #gallery .gallery-item img,
+  #cover a,
+  #cover a svg,
+  #rsvp button,
+  #wishes button,
+  #location a,
+  #wishes-list,
+  #wishes-list > div {
+    transition: none !important;
+  }
+  .wedding-motion .wedding-hover-card:hover,
+  #gallery .gallery-item:hover img,
+  #gallery .gallery-item:active img,
+  #cover a:hover,
+  #cover a:hover svg,
+  #rsvp button:hover,
+  #wishes button:hover,
+  #location a:hover {
+    transform: none;
+  }
+}
