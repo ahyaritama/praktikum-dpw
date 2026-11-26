@@ -1840,3 +1840,451 @@ body.invitation-opened > #music-control {
     line-height: 1.6;
   }
 }
+
+/* ==========================================
+   ANIMATED GREETING LINE
+========================================== */
+
+#greeting p.uppercase {
+  position: relative;
+  border-bottom-color: transparent;
+}
+
+#greeting p.uppercase::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: #7c6757;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.wedding-motion #greeting p.uppercase.wedding-reveal::after {
+  transform: scaleX(0);
+}
+
+.wedding-motion #greeting p.uppercase.is-visible::after {
+  animation: greetingLineDraw 1.5s ease-in-out forwards;
+  animation-delay: 0.2s;
+}
+
+@keyframes greetingLineDraw {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #greeting p.uppercase::after {
+    animation: none !important;
+    transform: scaleX(1) !important;
+  }
+}
+
+/* ==========================================
+   CINEMATIC GALLERY LIGHTBOX
+========================================== */
+
+#gallery .gallery-item {
+  cursor: zoom-in;
+}
+
+#gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+
+  width: min(94vw, 900px);
+  max-height: 94vh;
+
+  padding: 50px 16px 20px;
+
+  background: transparent;
+  color: white;
+
+  border: none;
+  overflow: auto;
+}
+
+#gallery-lightbox[open] {
+  animation: lightboxIn 0.4s ease both;
+}
+
+#gallery-lightbox::backdrop {
+  background: rgba(24, 22, 19, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.lightbox-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+#lightbox-image {
+  flex: 1;
+  min-width: 0;
+
+  width: 100%;
+  height: min(70vh, 700px);
+
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.lightbox-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+
+  font-size: 20px;
+  cursor: pointer;
+
+  transition:
+    background 0.3s,
+    transform 0.3s;
+}
+
+.lightbox-btn:hover {
+  background: #7c6757;
+  transform: scale(1.05);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  font-size: 30px;
+}
+
+#lightbox-counter {
+  text-align: center;
+  font-family: "Montserrat", sans-serif;
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-top: 18px;
+}
+
+.lightbox-photo-in {
+  animation: lightboxIn 0.35s ease both;
+}
+
+@keyframes lightboxIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Kunci scroll saat popup terbuka */
+html.wedding-modal-open {
+  overflow: hidden;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  #gallery-lightbox {
+    width: 98vw;
+    padding-inline: 8px;
+  }
+
+  .lightbox-content {
+    gap: 6px;
+  }
+
+  .lightbox-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .lightbox-close {
+    font-size: 26px;
+  }
+
+  #lightbox-image {
+    height: 62vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gallery-lightbox,
+  .lightbox-photo-in {
+    animation: none !important;
+  }
+}
+
+/* ==========================================
+   ANIMATED SUCCESS ENVELOPE
+========================================== */
+
+#success-envelope {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+
+  width: min(90vw, 390px);
+  max-height: 90vh;
+  overflow-y: auto;
+
+  padding: 28px 24px;
+
+  border: 1px solid #ccdec1;
+  border-radius: 24px;
+
+  background: #f9f8f3;
+  color: #7c6757;
+
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+#success-envelope[open] {
+  animation: lightboxIn 0.4s ease both;
+}
+
+#success-envelope::backdrop {
+  background: rgba(48, 45, 41, 0.55);
+  backdrop-filter: blur(5px);
+}
+
+/* Area amplop */
+.envelope-stage {
+  height: 185px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.envelope {
+  position: relative;
+  width: min(210px, 100%);
+  height: 115px;
+
+  background: #a9bc9e;
+  border-radius: 6px;
+}
+
+/* Tutup amplop */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 75px;
+
+  background: #9caf90;
+
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+
+  transform-origin: top center;
+  z-index: 4;
+}
+
+#success-envelope[open] .envelope-flap {
+  animation: openEnvelope 0.65s ease forwards;
+}
+
+/* Surat di dalam amplop */
+.envelope-letter {
+  position: absolute;
+  left: 8%;
+  top: -15px;
+
+  width: 84%;
+  height: 105px;
+
+  padding: 12px 6px;
+
+  background: #fffdf7;
+  border: 1px solid #ded9cc;
+  border-radius: 6px;
+
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+
+  z-index: 2;
+}
+
+.envelope-letter span {
+  display: block;
+  font-family: "Great Vibes", cursive;
+  font-size: 32px;
+}
+
+.envelope-letter small {
+  font-size: 15px;
+}
+
+#success-envelope[open] .envelope-letter {
+  animation: slideLetter 0.9s 0.6s ease both;
+}
+
+/* Bagian depan amplop */
+.envelope-front {
+  position: absolute;
+  inset: 0;
+
+  background: #ccdec1;
+
+  clip-path: polygon(0 0, 50% 65%, 100% 0, 100% 100%, 0 100%);
+
+  border-radius: 0 0 6px 6px;
+  z-index: 3;
+}
+
+/* Segel amplop */
+.envelope-seal {
+  position: absolute;
+  top: 53px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  width: 32px;
+  height: 32px;
+
+  display: grid;
+  place-items: center;
+
+  background: #7c6757;
+  color: white;
+  border-radius: 50%;
+
+  z-index: 5;
+}
+
+@keyframes openEnvelope {
+  0% {
+    transform: rotateX(0deg);
+    z-index: 4;
+  }
+
+  100% {
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+}
+
+@keyframes slideLetter {
+  from {
+    transform: translateY(25px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(-50px);
+    opacity: 1;
+  }
+}
+
+/* Teks popup */
+#envelope-title {
+  font-family: "Great Vibes", cursive;
+  font-size: 38px;
+  margin-bottom: 10px;
+}
+
+#envelope-message {
+  color: #62665e;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+#envelope-close {
+  background: #7c6757;
+  color: white;
+
+  padding: 11px 36px;
+  margin-top: 24px;
+
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+
+  border-radius: 30px;
+  cursor: pointer;
+
+  transition: background 0.3s;
+}
+
+#envelope-close:hover {
+  background: #695649;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #success-envelope,
+  #success-envelope .envelope-flap,
+  #success-envelope .envelope-letter {
+    animation: none !important;
+  }
+
+  .envelope-flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+
+  .envelope-letter {
+    transform: translateY(-50px);
+    opacity: 1;
+  }
+}
+
+/* ==========================================
+   ANIMATED COUNTDOWN NUMBERS
+========================================== */
+
+#cd-days,
+#cd-hours,
+#cd-mins,
+#cd-secs {
+  display: inline-block;
+  transform-origin: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-flip {
+  animation: countdownFlip 0.4s ease-out both;
+}
+
+@keyframes countdownFlip {
+  from {
+    opacity: 0.25;
+    transform: perspective(200px) rotateX(-65deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: perspective(200px) rotateX(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown-flip {
+    animation: none;
+  }
+}

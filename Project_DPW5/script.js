@@ -200,6 +200,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const allItems = Array.from(container.querySelectorAll(".gallery-item"));
 
+    // Aktifkan lightbox
+    initGalleryLightbox(container, originalItems);
+
     // Padding otomatis supaya foto berada di tengah
     const updatePadding = () => {
       if (!allItems[0]) return;
@@ -349,21 +352,31 @@ document.addEventListener("DOMContentLoaded", () => {
   if (rsvpForm) {
     rsvpForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-
       const data = new FormData(rsvpForm);
-
       data.append("code", window.GUEST_CODE || "");
+      const submitBtn = rsvpForm.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
 
-      const res = await fetch("api/rsvp.php", {
-        method: "POST",
-        body: data,
-      });
+      try {
+        const res = await fetch("api/rsvp.php", {
+          method: "POST",
+          body: data,
+        });
 
-      alert(
-        res.ok
-          ? "Terima kasih! Konfirmasi kehadiran RSVP Anda telah berhasil dikirim."
-          : "Maaf, data belum lengkap atau terjadi kesalahan.",
-      );
+        if (res.ok) {
+          showSuccessEnvelope(
+            "Terima kasih! Konfirmasi kehadiran Anda telah berhasil dikirim.",
+          );
+        } else {
+          alert("Maaf, data belum lengkap atau terjadi kesalahan.");
+        }
+      } catch (error) {
+        console.error(error);
+
+        alert("Gagal mengirim RSVP. Silakan coba kembali.");
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
   }
 
@@ -379,7 +392,23 @@ document.addEventListener("DOMContentLoaded", () => {
       const diff = Math.max(0, target - Date.now());
 
       const set = (id, v) => {
-        document.getElementById(id).textContent = String(v);
+        const el = document.getElementById(id);
+
+        if (!el) return;
+
+        const newValue = String(v).padStart(2, "0");
+
+        // Jangan animasikan jika angka tidak berubah
+        if (el.textContent === newValue) return;
+
+        el.textContent = newValue;
+
+        // Ulangi animasi flip
+        el.classList.remove("countdown-flip");
+
+        void el.offsetWidth;
+
+        el.classList.add("countdown-flip");
       };
 
       set("cd-days", Math.floor(diff / 86400000));
@@ -480,6 +509,11 @@ document.addEventListener("DOMContentLoaded", () => {
         charCountSpan.textContent = "Sisa huruf: 300";
 
         wishesList.scrollTop = 0;
+
+        // Tampilkan animasi amplop
+        showSuccessEnvelope(
+          "Terima kasih atas doa dan ucapan yang telah diberikan kepada kami.",
+        );
       }
     });
   }
@@ -1054,4 +1088,182 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initAdditionalEffects);
 } else {
   initAdditionalEffects();
+}
+
+// ==========================================
+// GALLERY CINEMATIC LIGHTBOX
+// ==========================================
+
+function initGalleryLightbox(container, originalItems) {
+  const dialog = document.getElementById("gallery-lightbox");
+  const image = document.getElementById("lightbox-image");
+  const counter = document.getElementById("lightbox-counter");
+
+  if (!dialog || !image || !counter) return;
+
+  // Gunakan foto asli, bukan hasil duplikasi carousel
+  const photos = originalItems
+    .map((item) => item.querySelector("img"))
+    .filter(Boolean)
+    .map((img) => ({
+      src: img.getAttribute("src"),
+      alt: img.alt,
+    }));
+
+  if (!photos.length) return;
+
+  let activeIndex = 0;
+  let touchStartX = 0;
+
+  function showPhoto(index) {
+    activeIndex = (index + photos.length) % photos.length;
+
+    image.src = photos[activeIndex].src;
+    image.alt = photos[activeIndex].alt;
+
+    counter.textContent = `${activeIndex + 1} / ${photos.length}`;
+
+    // Ulangi animasi setiap berganti foto
+    image.classList.remove("lightbox-photo-in");
+
+    void image.offsetWidth;
+
+    image.classList.add("lightbox-photo-in");
+  }
+
+  function openLightbox(item) {
+    const img = item.querySelector("img");
+
+    if (!img) return;
+
+    const index = photos.findIndex(
+      (photo) => photo.src === img.getAttribute("src"),
+    );
+
+    if (index === -1) return;
+
+    showPhoto(index);
+
+    if (!dialog.open) {
+      dialog.showModal();
+
+      document.documentElement.classList.add("wedding-modal-open");
+    }
+  }
+
+  // Foto asli maupun duplikasi carousel bisa diklik
+  container.addEventListener("click", (e) => {
+    const item = e.target.closest(".gallery-item");
+
+    if (item) openLightbox(item);
+  });
+
+  // Akses menggunakan keyboard
+  originalItems.forEach((item) => {
+    item.tabIndex = 0;
+    item.setAttribute("role", "button");
+    item.setAttribute(
+      "aria-label",
+      `Perbesar ${item.querySelector("img")?.alt || "foto"}`,
+    );
+
+    item.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openLightbox(item);
+      }
+    });
+  });
+
+  // Tombol berikutnya
+  document.getElementById("lightbox-next").addEventListener("click", () => {
+    showPhoto(activeIndex + 1);
+  });
+
+  // Tombol sebelumnya
+  document.getElementById("lightbox-prev").addEventListener("click", () => {
+    showPhoto(activeIndex - 1);
+  });
+
+  // Tombol tutup
+  document.getElementById("lightbox-close").addEventListener("click", () => {
+    dialog.close();
+  });
+
+  // Klik area gelap untuk menutup
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  // Navigasi keyboard
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") {
+      showPhoto(activeIndex + 1);
+    }
+
+    if (e.key === "ArrowLeft") {
+      showPhoto(activeIndex - 1);
+    }
+  });
+
+  // Swipe pada mobile
+  image.addEventListener(
+    "touchstart",
+    (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    },
+    { passive: true },
+  );
+
+  image.addEventListener(
+    "touchend",
+    (e) => {
+      const distance = e.changedTouches[0].clientX - touchStartX;
+
+      if (distance > 50) {
+        showPhoto(activeIndex - 1);
+      }
+
+      if (distance < -50) {
+        showPhoto(activeIndex + 1);
+      }
+    },
+    { passive: true },
+  );
+
+  // Aktifkan kembali scroll
+  dialog.addEventListener("close", () => {
+    document.documentElement.classList.remove("wedding-modal-open");
+  });
+}
+
+// ==========================================
+// ANIMATED SUCCESS ENVELOPE
+// ==========================================
+
+function showSuccessEnvelope(message) {
+  const dialog = document.getElementById("success-envelope");
+
+  const messageText = document.getElementById("envelope-message");
+
+  const closeBtn = document.getElementById("envelope-close");
+
+  if (!dialog || !messageText || !closeBtn) {
+    alert(message);
+    return;
+  }
+
+  messageText.textContent = message;
+
+  closeBtn.onclick = () => dialog.close();
+
+  dialog.onclose = () => {
+    document.documentElement.classList.remove("wedding-modal-open");
+  };
+
+  if (!dialog.open) {
+    dialog.showModal();
+
+    document.documentElement.classList.add("wedding-modal-open");
+  }
 }

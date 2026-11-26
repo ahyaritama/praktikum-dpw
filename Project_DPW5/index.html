@@ -754,6 +754,46 @@
         <p>&copy; 2026 Wedding Invitation of Mufid &amp; Cia</p>
     </footer>
 
+    <!-- GALLERY LIGHTBOX -->
+    <dialog id="gallery-lightbox" aria-label="Galeri foto">
+        <button id="lightbox-close" class="lightbox-btn lightbox-close" type="button" aria-label="Tutup galeri">
+            &times;
+        </button>
+        <div class="lightbox-content">
+            <button id="lightbox-prev" class="lightbox-btn" type="button" aria-label="Foto sebelumnya">
+                &#10094;
+            </button>
+            <img id="lightbox-image" alt="Foto galeri">
+            <button id="lightbox-next" class="lightbox-btn" type="button" aria-label="Foto berikutnya">
+                &#10095;
+            </button>
+        </div>
+        <p id="lightbox-counter" aria-live="polite"></p>
+    </dialog>
+
+    <!-- ANIMATED SUCCESS ENVELOPE -->
+    <dialog id="success-envelope" aria-labelledby="envelope-title">
+        <div class="envelope-stage" aria-hidden="true">
+            <div class="envelope">
+                <div class="envelope-flap"></div>
+                <div class="envelope-letter">
+                    <span>Thank You!</span>
+                    <small>Mufid &amp; Cia</small>
+                </div>
+                <div class="envelope-front"></div>
+                <div class="envelope-seal">
+                    &#10003;
+                </div>
+            </div>
+        </div>
+
+        <h2 id="envelope-title">Terima Kasih!</h2>
+        <p id="envelope-message"></p>
+        <button id="envelope-close" type="button">
+            Tutup
+        </button>
+    </dialog>
+
     <!-- Script Navbar 3 Titik -->
     <script>window.GUEST_CODE = ""; window.EVENT_DATE = "2026-10-02T08:00";</script>
     <script src="script.js"></script>
